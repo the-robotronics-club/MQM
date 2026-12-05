@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import resource
@@ -15,10 +16,17 @@ from pillow_heif import register_heif_opener
 from inference.onnx_runtime import OnnxSceneModels
 from inference.scene import summarize_scene
 
+DEFAULT_IMAGES = Path("data/raw/mess-photos-2026-10")
+DEFAULT_LABELS = Path("data/labels/dataset_labels.json")
+
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--images", type=Path, default=DEFAULT_IMAGES)
+    parser.add_argument("--labels", type=Path, default=DEFAULT_LABELS)
+    args = parser.parse_args()
     register_heif_opener()
-    labels_path = Path("dataset_labels.json")
+    labels_path: Path = args.labels
     labels = {r["filename"]: r for r in json.loads(labels_path.read_text())["records"]}
     source = Path("data/outputs/bounded-rescue-evaluation/predictions.json")
     baseline = [r for r in json.loads(source.read_text()) if r["status"] == "ok"]
@@ -27,7 +35,7 @@ def main() -> None:
     for row in baseline:
         filename = row["filename"]
         label = labels[filename]
-        with Image.open(Path("drive-download-20261021T073157Z-1-001") / filename) as image:
+        with Image.open(args.images / filename) as image:
             image = ImageOps.exif_transpose(image).convert("RGB")
             if label.get("rotation_degrees_ccw"):
                 image = image.rotate(label["rotation_degrees_ccw"], expand=True)
