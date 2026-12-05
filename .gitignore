@@ -78,6 +78,17 @@ Human_detection/
 # production checkpoints are promoted into models/ above.
 content/
 
-# Local real-world evaluation photos and annotations.
+# Local real-world evaluation photos and annotations. Raw captures live in
+# data/raw/ and labels in data/labels/; neither is committed.
+data/raw/
+data/labels/
 drive-download-*/
 dataset_labels.json
+
+# Training runs and downloaded public datasets.
+training/runs/
+training/datasets/*/
+
+# Tool caches
+.mypy_cache/
+.ruff_cache/

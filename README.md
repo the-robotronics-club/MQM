@@ -280,6 +280,7 @@ crowd_level, zone_counts, detections_raw, detections_counted
 | INFLUX_URL, INFLUX_TOKEN | InfluxDB 2.x/Cloud connection settings. |
 | INFLUX_ORG, INFLUX_BUCKET | InfluxDB write/query destination. |
 | READ_API_BASE_URL | API URL used by Streamlit. |
+| DASHBOARD_DEMO_DATA | `false` (default) shows only real camera readings. `true` fills offline messes with simulated numbers labelled **Simulated**; use for rehearsals only. |
 | CORS_ALLOW_ORIGINS | Allowed browser origins; no wildcard default. |
 | MODEL_* | YOLO weights, confidence, IoU, inference size, and adaptive crowd confidence. |
 | ATTRIBUTE_CLASSIFIERS_ENABLED | Enables queue/seated crop classification. |
@@ -295,6 +296,15 @@ For production, put backend storage credentials in hosting environment configura
 - models/queue_classifier.pt and models/seated_classifier.pt are the retrained checkpoints merged in Ishan’s PR #8. The seated model drives photo/live distance grouping; the queue model remains available to the calibrated API.
 - The raw content/ training handover is ignored. It contains source photos and crop datasets not required at runtime and needs separate privacy/provenance review before publication.
 - Architecture, label mapping, hashes, and safe-load verification are in [docs/reviews/2026-09-04-attribute-classifiers.md](docs/reviews/2026-09-04-attribute-classifiers.md).
+- Detector fine-tuning lives in `training/` and picks CUDA, Apple MPS or CPU automatically:
+
+  ```bash
+  python -m training.train_detector --data coco8.yaml --model yolo26n.pt --epochs 1 --imgsz 320  # smoke test
+  python -m training.convert_crowdhuman --images … --train-odgt … --val-odgt … --box head --out training/datasets/crowdhuman-head
+  python -m training.train_detector --data training/datasets/crowdhuman-head/data.yaml --model yolo26m.pt --imgsz 1280
+  ```
+
+  Runs are written to the ignored `training/runs/`. See [docs/ROADMAP.md](docs/ROADMAP.md) for the data plan.
 
 ## Verification commands
 
@@ -335,7 +345,12 @@ config/zones.json       Camera geometry, capacities, crowd thresholds
 data/samples/           Committed test frames
 tests/                  Unit, API, dashboard, pipeline, and live-stack tests
 tools/                  Load test, zone drawing, evaluation utilities
-docs/                   Handover records, model reviews, implementation notes
+training/               Detector fine-tuning (CUDA/MPS/CPU), CrowdHuman converter, dataset configs
+research/               Calibrated queue estimator research package
+edge/                   Raspberry Pi capture client
+data/raw/, data/labels/ Local-only photos and labels (ignored by Git)
+docs/report/            Submitted project report and figures
+docs/                   Roadmap, handover records, model reviews, implementation notes
 ```
 
 ## Deployment and current model evaluation

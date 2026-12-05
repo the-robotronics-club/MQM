@@ -207,7 +207,7 @@ The hardware capture node is a wall-mounted Raspberry Pi Zero 2 W with a wide-an
 <div class="callout-box">
   <b>Codebase &amp; Dataset Links:</b><br>
   • <b>Production Code &amp; Benchmarks:</b> <a href="https://github.com/the-robotronics-club/MQM">https://github.com/the-robotronics-club/MQM</a> (Fork: <a href="https://github.com/arywk40-hue/MQM">https://github.com/arywk40-hue/MQM</a>)<br>
-  • <b>IITM-MessQueue Dataset Manifest:</b> <code>dataset_labels.json</code> (60 ground-truth real mess images)<br>
+  • <b>IITM-MessQueue Dataset Manifest:</b> <code>data/labels/dataset_labels.json</code> (60 ground-truth real mess images)<br>
   • <b>Pushed Benchmark Sample Images &amp; Overlays:</b> <code>data/samples/benchmark_raw/</code> &amp; <code>data/samples/model_outputs/</code><br>
   • <b>Consolidated Benchmark Report &amp; Metrics CSV:</b> <code>docs/evaluation/MODEL_BENCHMARK_REPORT.md</code> &amp; <code>MODEL_METRICS_SUBMISSION.csv</code>
 </div>
@@ -629,14 +629,14 @@ All software components (YOLOv8, PyTorch, MobileNetV2, FastAPI, Streamlit, Redis
 </html>
 """
 
-html_out = os.path.join(repo_root, "MQM_Project_Report_Complete.html")
+html_out = os.path.join(repo_root, "docs/report/MQM_Project_Report_Complete.html")
 with open(html_out, "w") as f:
     f.write(html_content)
 
 print(f"Generated HTML report at: {html_out}")
 
 # Render PDF using Chrome Headless
-pdf_out_local = os.path.join(repo_root, "MQM_Project_Report_Complete.pdf")
+pdf_out_local = os.path.join(repo_root, "docs/report/MQM_Project_Report_Complete.pdf")
 pdf_downloads_filled = "/Users/ariyanbhakat/Downloads/Mess Queue Management (MQM) - Project Report (Filled).pdf"
 pdf_downloads_orig = "/Users/ariyanbhakat/Downloads/Mess Queue Management (MQM) - Project Report.pdf"
 

@@ -29,7 +29,7 @@ The hardware capture node is a wall-mounted Raspberry Pi Zero 2 W with a wide-an
 
 > **Codebase & Dataset Links:**  
 > • **Production Code & Benchmarks:** [https://github.com/the-robotronics-club/MQM](https://github.com/the-robotronics-club/MQM) (Fork: [https://github.com/arywk40-hue/MQM](https://github.com/arywk40-hue/MQM))  
-> • **IITM-MessQueue Dataset Manifest:** `dataset_labels.json` (60 ground-truth real mess images)  
+> • **IITM-MessQueue Dataset Manifest:** `data/labels/dataset_labels.json` (60 ground-truth real mess images)  
 > • **Pushed Benchmark Sample Images & Overlays:** `data/samples/benchmark_raw/` & `data/samples/model_outputs/`  
 > • **Consolidated Benchmark Report & Metrics CSV:** `docs/evaluation/MODEL_BENCHMARK_REPORT.md` & `MODEL_METRICS_SUBMISSION.csv`
 
@@ -131,15 +131,15 @@ The vision pipeline has been evaluated across two sets of real-world dining envi
 ### Live Campus Mess Evaluations
 
 #### Figure 2: Campus Mess Serving Counter Queue Alignment (30 People Detected)
-![Figure 2](data/samples/model_outputs/img_counter_queue_alignment_model_overlay.png)
+![Figure 2](../../data/samples/model_outputs/img_counter_queue_alignment_model_overlay.png)
 *Live campus mess evaluation showing a continuous queue along the food counter. Ground truth: 28 standing, 0 seated. Model prediction: 30 headcount, 29 queued (red boxes), 1 seated (cyan box). Detected with production YOLOv8n (1280px, crowd guard). Overall Crowd level: AMBER (score=0.599).*
 
 #### Figure 3: Multi-Role Differentiation & Table-Occlusion Rescue (27 People Detected – Exact 0-Error Match)
-![Figure 3](data/samples/model_outputs/img_phone_perfect_match_27_people_model_overlay.png)
+![Figure 3](../../data/samples/model_outputs/img_phone_perfect_match_27_people_model_overlay.png)
 *Output: Total people: 27 | In queue: 19 (red boxes) | Seated: 8 (cyan boxes) | Standing other: 0. Ground truth: exactly 19 standing/queue and 8 seated. Two students partially occluded behind foreground tables were correctly classified without false seated-queue runaway reassignment. Crowd level: AMBER (score=0.416).*
 
 #### Figure 4: High-Density Peak Mess Queue & Graph Linking: Image 419 (39 People Reference Benchmark)
-![Figure 4](data/samples/model_outputs/img_419_queue_and_seated_model_overlay.png)
+![Figure 4](../../data/samples/model_outputs/img_419_queue_and_seated_model_overlay.png)
 *Output: Total detected: 38 | In queue: 23 | Seated: 15. Confirmed human ground truth: 39 total, 25 queued, 13 seated, 1 standing roaming. The proximity graph links queued students across the hall into a coherent line despite heavy perspective compression near the rear counter.*
 
 ---

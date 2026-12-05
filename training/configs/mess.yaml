@@ -1,0 +1,15 @@
+# Our own mess frames in YOLO format. Fill data/labels/mess-yolo/ from a CVAT or
+# Label Studio "YOLO 1.1" export. Split by capture SESSION, never by frame: frames
+# from one meal on one day must all land in the same split.
+#
+# data/labels/mess-yolo/
+#   images/{train,val,test}/*.jpg
+#   labels/{train,val,test}/*.txt
+#
+# The test split is touched once, for the final promotion decision.
+path: ../../data/labels/mess-yolo
+train: images/train
+val: images/val
+test: images/test
+names:
+  0: head
