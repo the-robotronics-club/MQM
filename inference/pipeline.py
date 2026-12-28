@@ -53,6 +53,29 @@ def process_frame(
     if mode == "distance" and os.environ.get("QUEUE_ESTIMATOR", "production") != "production":
         raise ValueError("Distance snapshots require QUEUE_ESTIMATOR=production")
     config = load_zones(camera_id, DEFAULT_CONFIG_PATH)
+    engine = os.environ.get("SCENE_ENGINE", "legacy").strip().lower()
+    if engine not in {"legacy", "v5"}:
+        raise ValueError("SCENE_ENGINE must be legacy or v5")
+    if mode == "distance" and engine == "v5" and detector is None and posture_classifier is None:
+        # v5 runs its own detector, pose model and classifiers (see inference/scene_v5.py).
+        from .scene_v5 import analyze_frame
+
+        scene = analyze_frame(image)
+        return {
+            "camera_id": camera_id,
+            "headcount": scene["headcount"],
+            "queue_count": scene["queue_count"],
+            "sitting": scene["sitting"],
+            "standing_other_count": scene["standing_other_count"],
+            "scene_method": "distance",
+            "seats_total": None,
+            "seats_occupied": None,
+            "seat_occupancy_pct": None,
+            "crowd_level": crowd_level(scene["headcount"], config.crowd_thresholds),
+            "zone_counts": {},
+            "detections_raw": scene["headcount"],
+            "detections_counted": scene["headcount"],
+        }
     if detector is None:
         if os.environ.get("INFERENCE_BACKEND", "torch") == "onnx":
             from .onnx_runtime import get_onnx_models

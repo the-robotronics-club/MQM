@@ -10,6 +10,11 @@ exclude = ["1", ".venv", "venv"]
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
 
+[tool.ruff.lint.per-file-ignores]
+# scene_v5.py is ported from the tuned Colab file: long explanatory comments, and small helper
+# closures that are called inside the loop that defines them (so late binding is harmless).
+"inference/scene_v5.py" = ["E501", "B023", "B905"]
+
 [tool.mypy]
 python_version = "3.13"
 files = ["api", "dashboard", "inference", "research"]
