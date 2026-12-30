@@ -1,0 +1,35 @@
+# Both resources are Free. No private services, paid disks, or payment setup.
+services:
+  - type: web
+    name: mqm-free-snapshot-api
+    runtime: docker
+    repo: https://github.com/Agamjot0123/MQM
+    branch: codex/render-blueprint-team-main-20261230
+    dockerfilePath: ./Dockerfile.free-api
+    plan: free
+    region: singapore
+    autoDeployTrigger: "off"
+    healthCheckPath: /ready
+    envVars:
+      - key: CAMERA_API_KEY
+        generateValue: true
+      - key: KNOWN_CAMERAS
+        value: mess_main
+      - key: PORT
+        value: "10000"
+  - type: web
+    name: mqm-free-snapshot-dashboard
+    runtime: docker
+    repo: https://github.com/Agamjot0123/MQM
+    branch: codex/render-blueprint-team-main-20261230
+    dockerfilePath: ./Dockerfile.free-dashboard
+    plan: free
+    region: singapore
+    autoDeployTrigger: "off"
+    healthCheckPath: /_stcore/health
+    envVars:
+      - key: PORT
+        value: "10000"
+      # Free web services cannot receive private-network traffic. Use API's HTTPS URL.
+      - key: READ_API_BASE_URL
+        sync: false

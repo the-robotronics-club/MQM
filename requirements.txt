@@ -1,0 +1,33 @@
+# Production runtime.
+#
+# The zone and metrics layer (inference/zones.py, inference/metrics.py) has no
+# third-party dependencies and tests without any of these installed. Only the
+# detector and the API need them.
+
+# --- Detection ---
+ultralytics>=8.4,<9
+torch>=2.10
+torchvision>=0.28
+opencv-python>=4.10
+scikit-learn>=1.5,<2
+joblib>=1.4
+pyyaml>=6.0
+
+# --- API ---
+fastapi>=0.115
+uvicorn[standard]>=0.32
+pydantic>=2.9
+influxdb-client>=1.47
+redis>=5.2
+python-dotenv>=1.0
+python-multipart>=0.0.9
+pillow>=10.4
+
+# --- Dashboard ---
+streamlit>=1.62
+streamlit-webrtc>=0.64.6,<0.65
+av>=14,<18
+tornado>=6.4,<7
+streamlit-autorefresh>=1.0.1
+plotly>=5.24
+requests>=2.32
