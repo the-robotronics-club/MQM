@@ -4,7 +4,7 @@ services:
     name: mqm-free-snapshot-api
     runtime: docker
     repo: https://github.com/Agamjot0123/MQM
-    branch: codex/render-blueprint-team-main-20261230
+    branch: main
     dockerfilePath: ./Dockerfile.free-api
     plan: free
     region: singapore
@@ -21,7 +21,7 @@ services:
     name: mqm-free-snapshot-dashboard
     runtime: docker
     repo: https://github.com/Agamjot0123/MQM
-    branch: codex/render-blueprint-team-main-20261230
+    branch: main
     dockerfilePath: ./Dockerfile.free-dashboard
     plan: free
     region: singapore
