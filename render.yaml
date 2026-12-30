@@ -3,8 +3,8 @@ services:
   - type: web
     name: mqm-free-snapshot-api
     runtime: docker
-    repo: https://github.com/arywk40-hue/MQM
-    branch: codex/04-integration-quality
+    repo: https://github.com/the-robotronics-club/MQM
+    branch: main
     dockerfilePath: ./Dockerfile.free-api
     plan: free
     region: singapore
@@ -20,8 +20,8 @@ services:
   - type: web
     name: mqm-free-snapshot-dashboard
     runtime: docker
-    repo: https://github.com/arywk40-hue/MQM
-    branch: codex/04-integration-quality
+    repo: https://github.com/the-robotronics-club/MQM
+    branch: main
     dockerfilePath: ./Dockerfile.free-dashboard
     plan: free
     region: singapore

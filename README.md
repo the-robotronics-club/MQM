@@ -338,6 +338,34 @@ tools/                  Load test, zone drawing, evaluation utilities
 docs/                   Handover records, model reviews, implementation notes
 ```
 
+## Current free demo deployment
+
+The canonical source for this deployment is `the-robotronics-club/MQM` on
+`main`. The currently running Render services were originally provisioned from
+`Agamjot0123/MQM`; after this change is merged, rebind and sync the existing
+Blueprint to the team repo. The Render workspace is named `MQM's workspace`.
+
+- API: <https://mqm-free-snapshot-api-d86f.onrender.com>
+- Dashboard: <https://mqm-free-snapshot-dashboard-qovb.onrender.com>
+- Camera ID: `mess_main`
+- Upload: `POST /ingest/mess_main`, authenticated with `X-Camera-Key`; send a
+  JPEG as multipart field `file` (maximum 10 MB).
+- Reads: `GET /status`, `GET /status/mess_main`, and
+  `GET /history/mess_main?minutes=60`.
+- Capture defaults: 1280 x 720 every 10 seconds.
+- The API runs ONNX inference in distance mode. Queue, sitting, and other
+  standing are estimates; seat capacity and occupancy are unavailable in this
+  mode.
+- The API key is stored as `CAMERA_API_KEY` in the API service's Render
+  environment. Share its value only with the authorized uploader owner; never
+  commit it or add it to this README.
+- SQLite runs inside the free API service. History is temporary and can reset
+  when the service sleeps, restarts, or is redeployed.
+
+The deployment was created from commit `1aba079` and both services are on
+Render's Free plan. The current API reports ready with ONNX inference and SQLite.
+A new reading appears after an authenticated image upload.
+
 ## Deployment and current model evaluation
 
 See [the finalized photo/live pipeline](docs/PIPELINE.md) for the selected distance
