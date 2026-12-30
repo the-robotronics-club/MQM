@@ -30,7 +30,6 @@ from dashboard.messes import (
 )
 from dashboard.student_auth import (
     get_current_student,
-    is_authenticated,
     render_login_view,
     render_student_badge,
 )
@@ -41,6 +40,33 @@ CROWD_COLOURS = {"green": "#16a34a", "amber": "#d97706", "red": "#dc2626"}
 REPO_ROOT = Path(__file__).resolve().parent.parent
 LOCAL_SAMPLE_DIR = REPO_ROOT / "data" / "samples" / "local"
 _TEST_FIXTURES = {"mess_hall_dense.jpg", "mess_hall_alt.jpg"}
+
+
+def demo_data_enabled() -> bool:
+    """Simulated readings are opt-in so a public dashboard never shows invented counts."""
+    return os.environ.get("DASHBOARD_DEMO_DATA", "false").lower() == "true"
+
+
+def facility_metrics(
+    facility: DiningFacility, live_cameras: dict[str, Any]
+) -> tuple[dict[str, Any] | None, bool]:
+    """Return (metrics, simulated). Metrics are None when no live reading exists."""
+    camera = live_cameras.get(facility.camera_id, {})
+    if camera.get("online") and camera.get("metrics"):
+        return camera["metrics"], False
+    if demo_data_enabled():
+        return fallback_metrics_for_mess(facility.id), True
+    return None, False
+
+
+def crowd_badge(metrics: dict[str, Any], simulated: bool = False) -> str:
+    """Badge for the crowd level; uncalibrated readings never claim a level."""
+    level = metrics.get("crowd_level")
+    if level:
+        badge = crowd_badge_for_level(str(level))[0]
+    else:
+        badge = ":gray-badge[Crowd level not calibrated]"
+    return f"{badge} :violet-badge[Simulated]" if simulated else badge
 
 
 def local_sample_images() -> list[Path]:
@@ -236,10 +262,11 @@ def cached_history(base_url: str, camera_id: str) -> list[dict]:
     return fetch_history(base_url, camera_id, minutes=60)
 
 
-def render_calibrated_metrics(metrics: dict, facility: DiningFacility | None = None) -> None:
+def render_calibrated_metrics(
+    metrics: dict, facility: DiningFacility | None = None, simulated: bool = False
+) -> None:
     """Render structured metrics cards with wait times and occupancy."""
-    crowd_level = str(metrics.get("crowd_level", "green"))
-    badge_md, _ = crowd_badge_for_level(crowd_level)
+    badge_md = crowd_badge(metrics, simulated)
     queue_count = int(metrics.get("queue_count", 0))
     facility_type = facility.facility_type if facility else "mess"
     wait_time = estimate_wait_minutes(queue_count, facility_type)
@@ -264,13 +291,15 @@ def render_calibrated_metrics(metrics: dict, facility: DiningFacility | None = N
         c1.metric("Est. wait time", f"{wait_time} min", border=True)
         c2.metric("Queue count", f"{queue_count} people", border=True)
         c3.metric("Total in venue", f"{headcount} people", border=True)
-        if seats_occ is not None:
+        if seats_occ is not None and occ_pct is not None:
             c4.metric(
                 "Seat occupancy",
                 f"{occ_pct:.0f}%",
                 f"{seats_occ}/{seats_tot} seats",
                 border=True,
             )
+        elif metrics.get("sitting") is not None:
+            c4.metric("Sitting", f"{metrics['sitting']} people", border=True)
         else:
             c4.metric("Seating capacity", f"{seats_tot} seats", border=True)
 
@@ -330,24 +359,24 @@ def render_facility_card(
     live_cameras: dict[str, Any],
 ) -> None:
     """Render a card for one dining facility."""
-    camera_data = live_cameras.get(facility.camera_id, {})
-    is_live = bool(camera_data.get("online") and camera_data.get("metrics"))
-    metrics = camera_data.get("metrics") if is_live else fallback_metrics_for_mess(facility.id)
-
-    queue_count = int(metrics.get("queue_count", 0))
-    wait_time = estimate_wait_minutes(queue_count, facility.facility_type)
-    crowd_level = str(metrics.get("crowd_level", "green"))
-    badge_md, _ = crowd_badge_for_level(crowd_level)
+    metrics, simulated = facility_metrics(facility, live_cameras)
 
     with st.container(border=True):
         icon = ":material/restaurant:" if facility.facility_type == "mess" else ":material/local_cafe:"
         st.markdown(f"#### {icon} {facility.name}")
         st.caption(f":material/location_on: {facility.location}")
-        st.markdown(f"Status: {badge_md}")
-
-        col_a, col_b = st.columns(2)
-        col_a.metric("Est. wait", f"{wait_time} min", border=True)
-        col_b.metric("Queue", f"{queue_count}", border=True)
+        if metrics is None:
+            st.warning(
+                "No live reading: camera offline or not installed.",
+                icon=":material/videocam_off:",
+            )
+        else:
+            queue_count = int(metrics.get("queue_count", 0))
+            wait_time = estimate_wait_minutes(queue_count, facility.facility_type)
+            st.markdown(f"Status: {crowd_badge(metrics, simulated)}")
+            col_a, col_b = st.columns(2)
+            col_a.metric("Est. wait", f"{wait_time} min", border=True)
+            col_b.metric("Queue", f"{queue_count}", border=True)
 
         st.caption(f"*{facility.specialty}*")
         slot_name, _, _ = get_current_meal_slot()
@@ -401,24 +430,26 @@ def render_all_messes_comparison(base_url: str | None, live_cameras: dict[str, A
         all_facs = get_all_facilities()
         ranked = []
         for fac in all_facs:
-            camera_data = live_cameras.get(fac.camera_id, {})
-            is_live = bool(camera_data.get("online") and camera_data.get("metrics"))
-            metrics = camera_data.get("metrics") if is_live else fallback_metrics_for_mess(fac.id)
+            metrics, simulated = facility_metrics(fac, live_cameras)
+            if metrics is None:
+                continue
             q = int(metrics.get("queue_count", 0))
             w = estimate_wait_minutes(q, fac.facility_type)
-            ranked.append((w, q, fac, metrics))
+            ranked.append((w, q, fac, metrics, simulated))
 
         ranked.sort(key=lambda item: item[0])
+        if not ranked:
+            st.info("No cameras are reporting right now, so there is nothing to rank.")
+            return
 
         fast_cols = st.columns(min(4, len(ranked)))
         for i in range(min(4, len(ranked))):
-            w, q, fac, met = ranked[i]
+            w, q, fac, met, simulated = ranked[i]
             with fast_cols[i]:
                 with st.container(border=True):
-                    badge_md, _ = crowd_badge_for_level(met.get("crowd_level", "green"))
                     st.markdown(f"**#{i+1} {fac.name}**")
                     st.caption(f":material/location_on: {fac.location}")
-                    st.markdown(badge_md)
+                    st.markdown(crowd_badge(met, simulated))
                     st.metric("Estimated wait", f"{w} min", border=True)
                     st.button(
                         "Go to live feed",
@@ -443,20 +474,16 @@ def render_single_mess_view(
         f":material/restaurant_menu: Specialty: *{facility.specialty}*"
     )
 
-    camera_data = live_cameras.get(facility.camera_id, {})
-    is_live = bool(camera_data.get("online") and camera_data.get("metrics"))
-
-    if is_live:
-        metrics = camera_data["metrics"]
+    metrics, simulated = facility_metrics(facility, live_cameras)
+    if metrics is None:
+        st.error(
+            f"Camera offline: no live reading for {facility.name}.",
+            icon=":material/videocam_off:",
+        )
     else:
-        metrics = fallback_metrics_for_mess(facility.id)
-        if base_url:
-            st.caption(
-                ":orange-badge[Camera Offline / Dev Mode] Displaying baseline queue data. "
-                "Camera will sync automatically once online."
-            )
-
-    render_calibrated_metrics(metrics, facility)
+        if simulated:
+            st.caption(":violet-badge[Simulated] Demo data, not a camera reading.")
+        render_calibrated_metrics(metrics, facility, simulated)
 
     slot_name, slot_time, _ = get_current_meal_slot()
     today_menu = facility.current_menu.get(slot_name) or facility.current_menu.get("All-Day")
@@ -543,7 +570,8 @@ def main() -> None:
     if base_url:
         try:
             live_cameras = cached_status(base_url)
-        except (RuntimeError, DashboardAPIError):
+        except (RuntimeError, DashboardAPIError) as exc:
+            st.error(str(exc), icon=":material/cloud_off:")
             live_cameras = {}
 
     if mode == "All messes comparison":

@@ -12,13 +12,13 @@ test-live:
 	RUN_LIVE_STACK=1 .venv/bin/python -m pytest tests/test_live_stack.py -q
 
 lint:
-	.venv/bin/ruff check api dashboard inference research tests tools
+	.venv/bin/python -m ruff check api dashboard inference research tests tools training
 
 typecheck:
-	.venv/bin/mypy
+	.venv/bin/python -m mypy
 
 format-check:
-	.venv/bin/ruff format --check api dashboard inference research tests tools
+	.venv/bin/python -m ruff format --check api dashboard inference research tests tools training
 
 services:
 	docker compose up -d --wait

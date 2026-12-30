@@ -3,7 +3,12 @@ import pytest
 
 pytest.importorskip("onnxruntime")
 
-from inference.onnx_runtime import crop_tensor, decode_predictions, letterbox, suppress  # noqa: E402
+from inference.onnx_runtime import (  # noqa: E402
+    crop_tensor,
+    decode_predictions,
+    letterbox,
+    suppress,
+)
 
 
 def test_letterbox_preserves_rectangular_stride_and_rgb():

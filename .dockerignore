@@ -12,6 +12,9 @@ content
 incoming
 drive-download-*
 dataset_labels.json
+data/raw
+data/labels
+training/runs
 data
 training
 *.pdf
