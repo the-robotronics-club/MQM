@@ -3,7 +3,7 @@ services:
   - type: web
     name: mqm-free-snapshot-api
     runtime: docker
-    repo: https://github.com/Agamjot0123/MQM
+    repo: https://github.com/the-robotronics-club/MQM
     branch: main
     dockerfilePath: ./Dockerfile.free-api
     plan: free
@@ -20,7 +20,7 @@ services:
   - type: web
     name: mqm-free-snapshot-dashboard
     runtime: docker
-    repo: https://github.com/Agamjot0123/MQM
+    repo: https://github.com/the-robotronics-club/MQM
     branch: main
     dockerfilePath: ./Dockerfile.free-dashboard
     plan: free

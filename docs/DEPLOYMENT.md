@@ -16,7 +16,7 @@ threshold search is part of export. The runtime excludes PyTorch; the separate
 build stage needs PyTorch to export the models. `Dockerfile.free-dashboard`
 contains only dashboard dependencies and starts in snapshot-only Live cameras.
 
-Create a Render Blueprint from `Agamjot0123/MQM` branch `main`, setting
+Create a Render Blueprint from `the-robotronics-club/MQM` branch `main`, setting
 **Blueprint Path to `render.free.yaml`**. Verify both plans show Free. The
 `READ_API_BASE_URL` prompt takes the new API's public HTTPS URL; Free API services
 cannot receive private-network traffic. Correct the dashboard environment if
@@ -68,7 +68,7 @@ deploying.** The free dashboard can sleep, so opening it can require a cold star
 The API and dashboard use separate HTTPS `onrender.com` URLs. API and history
 service memory must be monitored under actual capture load.
 
-In Render, create a new Blueprint using `Agamjot0123/MQM` branch `main`; the archived paid path is
+In Render, create a new Blueprint using `the-robotronics-club/MQM` branch `main`; the archived paid path is
 `render.paid.yaml`. The current authorization is free-only: do not deploy that
 paid alternative. After the team merges these changes, switch the services to
 the team repository's `main` branch if the deployment should no longer depend

@@ -340,8 +340,10 @@ docs/                   Handover records, model reviews, implementation notes
 
 ## Current free demo deployment
 
-The free demo is deployed from `Agamjot0123/MQM` on the `main` branch in the
-Render workspace named `MQM's workspace`.
+The canonical source for this deployment is `the-robotronics-club/MQM` on
+`main`. The currently running Render services were originally provisioned from
+`Agamjot0123/MQM`; after this change is merged, rebind and sync the existing
+Blueprint to the team repo. The Render workspace is named `MQM's workspace`.
 
 - API: <https://mqm-free-snapshot-api-d86f.onrender.com>
 - Dashboard: <https://mqm-free-snapshot-dashboard-qovb.onrender.com>
